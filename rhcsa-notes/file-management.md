@@ -21,6 +21,15 @@ A table breaking down the hierarchy found on most Linux systems:
 | /etc | Configuration files found here are utilised by services and programs on the server, and it's a necessary directory for booting. |
 | /home | Where the user's personal directories and files can be found. |
 | /mnt, /media | Directories which are used for mounting devices within the system tree. |
+| /opt | Used for optional packages. |
+| /proc | Needed by the proc file system. Structure that provides access to kernel information. |
+| /root | The home directory of the root user. |
+| /run | Process and user-specific information created since the last boot. |
+| /srv | Used for data by services like FTP, HTTP, and NFS. |
+| /sys | An interface to different hardware devices managed by the kernel. |
+| /tmp | Contains temporary files that may be deleted during boot. |
+| /usr | Contains subdirectories and libraries for program files, as well as documentation about them. |
+| /var | Contains files that change dynamically in size, such as mail boxes, log files, and spool files. |
 
 ## Mounts
 

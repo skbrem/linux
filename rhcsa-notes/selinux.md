@@ -35,4 +35,23 @@ Enforcing mode means that SELinux is operational and enforcing all the rules in 
 
 In order to change the mode of SELinux, it must be set with GRUB. To disable it, use the GRUB kernal boot argument `selinux=0`. Setting `enforcing=0` as a boot argument will also turn on permissive mode.
 
-The `getenforce` command is used to see whether enforcing mode or permissive mode is enabled. The command `setenforce 0` will temporarily put SELinux into permissive mode.
+The `getenforce` command is used to see whether enforcing mode or permissive mode is enabled. The command `setenforce 0` will temporarily put SELinux into permissive mode. Using `setenforce 1` will put SELinux in enforcing mode temporarily. `sestatus` used with `-v` shows information about the current status of SELinux.
+
+## Context Settings & Policy
+
+The context is a label that can be applied to:
+
+- Files and directories
+- Ports
+- Processes
+- Users
+
+### Monitoring Context Labels
+
+Using the `-Z` argument in many commands provides further information about context settings. One example is `ls -1Z`, but make sure to run this command with elevated priviliges.
+
+All context labels consists of three different parts:
+
+- **User**: Recognised by `_u` in the context label. On most directories, it's set to `system_u`.
+- **Role**: The role is recognised by `_r` in the context label. Most objects are labelled with the `object_r` role.
+- **Type**: 

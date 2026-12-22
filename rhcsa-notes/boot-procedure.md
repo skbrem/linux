@@ -53,7 +53,7 @@ Sometimes an admin will need to make modifcations to the GRUB2 boot loader confi
 
 ### GRUB2 Configuration
 
-A A main configuration file is generated based on the previous config files. On BIOS, the file is `/boot/grub2/grub.cfg`. ON UEFI, this depends on the distro. When changes are made to the GRUB2 config, the maon config file will need to be regenerated, which can be done with `grub2-mkconfig` on RHEL.
+A main configuration file is generated based on the previous config files. On BIOS, the file is `/boot/grub2/grub.cfg`. ON UEFI, this depends on the distro. When changes are made to the GRUB2 config, the main config file will need to be regenerated, which can be done with `grub2-mkconfig` on RHEL.
 
 ### GRUB2 Boot Options
 

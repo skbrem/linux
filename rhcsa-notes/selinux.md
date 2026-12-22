@@ -54,4 +54,21 @@ All context labels consists of three different parts:
 
 - **User**: Recognised by `_u` in the context label. On most directories, it's set to `system_u`.
 - **Role**: The role is recognised by `_r` in the context label. Most objects are labelled with the `object_r` role.
-- **Type**: 
+- **Type**: This is recognised by the `_t` within the context label.
+
+## Setting Context Types
+
+There are two commands that are needed when it comes to setting context types:
+
+- `semanage`: This command will write new context to the SELinux policy. After which is then applied to the file system.
+- `chcon`: Should normally be avoided where possible This writes new context to the file system but not to the policy.
+
+The `semanage` command may not be installed by default. It's possible to use the `dnf whatprovides */semanage` to find the correct RPM package and then install it.
+
+### `semanage`
+
+In order to set context with `semanage`, the appropriate context is needed. One way to find context is by looking for the default context on items that already exist. An example would be use to `ls -Z /var/www` in order to view the context on a custom web webserver, DocumentRoot. Here, the context settings are set to `httpd_sys_content_t`. In order to set this context type for any new directory that you want to use as the DocumentRoot, you'd use the following command:
+
+```bash
+semanage fcontext -a -t httpd_sys_content_t "/dir(/.*)?"
+```

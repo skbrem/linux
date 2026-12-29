@@ -72,3 +72,24 @@ In order to set context with `semanage`, the appropriate context is needed. One 
 ```bash
 semanage fcontext -a -t httpd_sys_content_t "/dir(/.*)?"
 ```
+
+Here, the option `-a` is used to add a context type, and it's what's needed for all directories that are manually created. Next, we use `-t` to change the context type. The end of the command is composed of a regular expression, which refers to the directory `dir` and anything that might exist within and below this directory.
+
+Once the context has been set, the next task is to write it to the policy, and not to the file system. The following command will complete the process:
+
+```bash
+restorecon -R -v /dir
+```
+
+The new context is then applied, which allows the httpd process access to the directory.
+
+## Finding The Right Context Type
+
+The following approaches can be used to find the correct context type:
+
+- Looking at the default environment.
+- Reading the config files.
+- Using `man -k _selinux in order to find SELinux man pages for a specific service.
+- Using the messages that are written to the system logging service by `sealert`.
+
+The easiest way to get more information about context is by looking at the default configuration. 

@@ -31,7 +31,9 @@ If SELinux is enabled on a system, there are two modes that one can use:
 
 Enforcing mode means that SELinux is operational and enforcing all the rules in the policy. Permissive mode, on the other hand, no access is blocked, but logging continues. Permissive mode is good for troubleshooting but does make the system insecure. Check out the current policy with the following command:
 
-`cat /etc/sysconfig/selinux`
+```bash
+cat /etc/sysconfig/selinux
+```
 
 In order to change the mode of SELinux, it must be set with GRUB. To disable it, use the GRUB kernal boot argument `selinux=0`. Setting `enforcing=0` as a boot argument will also turn on permissive mode.
 
@@ -92,4 +94,53 @@ The following approaches can be used to find the correct context type:
 - Using `man -k _selinux in order to find SELinux man pages for a specific service.
 - Using the messages that are written to the system logging service by `sealert`.
 
-The easiest way to get more information about context is by looking at the default configuration. 
+The easiest way to get more information about context is by looking at the default configuration. For instance, every package that's downloaded from Red Hat's repos will have their own default context which can be copied. 
+
+The best source of information remains:
+
+```bash
+man -k _selinux
+```
+
+This will search the whole database for any man pages that match _selinux, providing a complete and comprehensive overview of all the pages that are related to SELinux. It's worth noting that these pages are not installed by default on RHEL 10, and will need to be installed.
+
+## Restoring Default File Context
+
+The `restorecon` is especially useful as it allows you to redefine the wrong context settings, where `restorecon` can reapply it from the policy to the file system.
+
+This is how new context settings are applied:
+
+- When a file is created, it inherits the context settings from the parent directory.
+- When a file is copied to a directory, it's considered a new file, and thus inherits the context settings from the parent directory
+- If a file is moved or copied while keeping its properties (`cp -a`), the original context settings of the file remain applied.
+
+It's possible to relabel the whole file system, which will apply the context settings that are defined in the policy. There are two ways to relabel the file system:
+
+1. Use the command `restorecon -Rv /`
+2. Create a file with the name `/.autorelabel`.
+
+If the `/.autorelabel` file exists, the next time the server restarts, the file system will be relabelled. The `/.autorelabel` file will then be removed automatically. This is a good idea when the admin isn't sure that the context labels are consistent with the policy.
+
+Sometimes the system will relabel itself. If a server has been started in permissive mode for troubleshooting and modifications have been made, SELinux will usually pick up that some changes have been made. This will then prompt an automatic relabelling for the entire file system. On very large file systems, this process can take a long time. On smaller, basic systems, this should not take more than a few minutes.
+
+## Port Access
+
+If services are configured to listen on nondefault ports, the correct context will need to be applied to that port, otherwise the service will not have access.
+
+The `semanage port` command is used to set a port label. For example, if an admin wanted their Apache web server to offer a service on port 8008, the command `semanage port -a -t httpd_port_t -p tcp 8008` would be used. The change will be effective immediately, and there will be no need to use the `restorecon` command.
+
+## Modifying SELinux With Boolean Settings
+
+SELinux Booleans make it easy to change the behaviour of a rule. It's possible to use a Boolean to change many rules at once, or to deny certain behaviours.
+
+If a Boolean is used to deny specific activity, then this activity will always be denied on the system, no matter what changes are made in the configuration file. By the same token, activity that is allowed by SELinux will always be allowed by the system, even if it's denied in the configuration file.
+
+It's possible to get a list of the Booleans on the system by using the `getsebool -a` commandSELinux Booleans make it easy to change the behaviour of a rule. It's possible to use a Boolean to change many rules at once, or to deny certain behaviours.
+
+If a Boolean is used to deny specific activity, then this activity will always be denied on the system, no matter what changes are made in the configuration file. By the same token, activity that is allowed by SELinux will always be allowed by the system, even if it's denied in the configuration file.
+
+It's possible to get a list of the Booleans on the system by using the `getsebool -a` command. Use `grep` to filter through the results. Another way to see the active Booleans is with the `semanage boolean -l` command, which does provide more detail on the Booleans being used.
+
+Changing a Boolean is done with the `setsebool` command. For example, to turn on anonymous writes for`ftpd_anon_write`, we would use the following command: `setsebool ftpd_anon_write on`. The runtime values of the Boolean are changed immediately, but not permanently. To make it permanent, the `-P` flag is used, but this can take some time to process as the policy will need to recompiled.
+
+

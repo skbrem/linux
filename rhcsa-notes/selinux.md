@@ -143,4 +143,26 @@ It's possible to get a list of the Booleans on the system by using the `getseboo
 
 Changing a Boolean is done with the `setsebool` command. For example, to turn on anonymous writes for`ftpd_anon_write`, we would use the following command: `setsebool ftpd_anon_write on`. The runtime values of the Boolean are changed immediately, but not permanently. To make it permanent, the `-P` flag is used, but this can take some time to process as the policy will need to recompiled.
 
+## SELinux Policy Violations
 
+SELinux creates a log of everything that it does on the system. The main source of the logging information can be found in the audit log, which is in `/var/log/audit/audit.log`. Messages from SELinux are logged with type=AVC. To see which messages are created by SELinux, use the command `grep AVC /var/log/audit/audit.log`.
+
+We can analyse the log that we get from SELinux. For instance, we may see an `avc: denied { object }` message, and after that will be the process ID followed by the name of the service, for instance: `comm="httpd"`. The means that the httpd service attempted to access the `object` request was denied. We also see the path, which is where the httpd service tried to access. 
+
+The last part of the log message includes information about the **source context** and the **target context**. In this example, the source context (`scontext`) is the context of httpd, and would be set to http_t. The target context (`tcontext`) is the context of the context of the file in the path is set to default_t. This means that there are two different types and SELinux does not want them to interact.
+
+## Analysing SELinux
+
+The `sealert` utility can help provide information about SELinux events. If wanting to make use of this service, it's a good idea to install it:
+
+```bash
+dnf -y install setroubleshoot-server
+```
+
+Once this is installed, it's a good idea to restart the service to ensure that all of the relevant services are functioning correctly. We can use the `journalctl | grep sealert` command to get more information about SELinux events. A command will be suggested in the output that we can run to get much more information about these events. In this case, the command is:
+
+```bash
+sealert -l 9605c86e-c05b-4427-a98f-1c6247ca079d
+```
+
+Not only does it provide information on an event, but it also includes commands and other info on how to fix the issue. This is a minor problem that's easy to fix, but sometimes there can be hundreds of context types are shown, and it's up to the admin to sort through them. It makes things a lot easier to ensure that the `setroubleshoot-server` package is installed, which provides much more detail about different SELinux-related events and issues.

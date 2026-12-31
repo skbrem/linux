@@ -118,7 +118,7 @@ Among the most convenient tools on a Linux system is `top`. It provides an overv
 
 To use `top` to renice, use `r` after opening `top`. First it will prompt for a PID, and once that's been entered, it will prompt for the nice value. Enter a positive value to decrease the priority or a negative value to increase the priority.
 
-We can also use `top` to get informationa about load averages, which is expressed as the number of processes that are in a runnable state (R), or in a blocking state (D). Processes that are in a runnable state are either already running or are waiting for waiting to be serviced. Blocking state processes are in a blocking state whike they wait for I/O. The load average on `top` is shown for the last 1, 5, and 15 minutes, and the current values are displayed at the top right corner of the screen. Another command provides the load average is `uptime`.
+We can also use `top` to get information about load averages, which is expressed as the number of processes that are in a runnable state (R), or in a blocking state (D). Processes that are in a runnable state are either already running or are waiting for waiting to be serviced. Blocking state processes are in a blocking state whike they wait for I/O. The load average on `top` is shown for the last 1, 5, and 15 minutes, and the current values are displayed at the top right corner of the screen. Another command provides the load average is `uptime`.
 
 Typically, the load average should not be higher than the number of cores that are in the system. The `lscpu` command is used to show the number of cores that are available. If the load average over a period of time is more than the number of cores in the system, there may be a performance issue.
 
